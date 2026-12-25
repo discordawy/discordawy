@@ -62,7 +62,7 @@
     }
 
     header h1 { font-size: 1.2rem; }
-    .head-actions { display: flex; align-items: center; gap: 8px; }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     header select {
       padding: 6px 10px;
@@ -154,13 +154,23 @@
       .item-row input.desc { grid-column: 1 / -1; }
     }
 
-    button {
+    button, .btn-link {
       border: none;
       border-radius: 8px;
       padding: 9px 14px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-link {
+      background: #e8f5ee;
+      color: var(--c);
+      padding: 7px 12px;
     }
 
     .btn-add {
@@ -252,6 +262,7 @@
         <h1>Invoice / Quote</h1>
       </div>
       <div class="head-actions">
+        <a class="btn-link" href="prices.pdf" target="_blank" rel="noopener">Prices</a>
         <select id="docType">
           <option value="INVOICE">Invoice</option>
           <option value="QUOTE">Quote</option>
