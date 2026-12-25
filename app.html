@@ -138,9 +138,19 @@
       display: none;
     }
 
+    .items-head {
+      display: grid;
+      grid-template-columns: 2fr 1fr 0.7fr auto;
+      gap: 8px;
+      padding: 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .item-row {
       display: grid;
-      grid-template-columns: 2fr 0.7fr 1fr auto;
+      grid-template-columns: 2fr 1fr 0.7fr auto;
       gap: 8px;
       align-items: center;
       padding: 8px;
@@ -150,6 +160,7 @@
     }
 
     @media (max-width: 520px) {
+      .items-head { display: none; }
       .item-row { grid-template-columns: 1fr 1fr; }
       .item-row input.desc { grid-column: 1 / -1; }
     }
@@ -310,6 +321,12 @@
 
     <section class="card">
       <h2>Items</h2>
+      <div class="items-head">
+        <span>Description</span>
+        <span>Price</span>
+        <span>Qty</span>
+        <span></span>
+      </div>
       <div id="items"></div>
       <button type="button" class="btn-add" id="addItem">+ Add Item</button>
 
@@ -466,24 +483,29 @@
         desc.className = 'desc';
         desc.type = 'text';
         desc.placeholder = 'Description';
+        desc.setAttribute('aria-label', 'Description');
         desc.value = it.desc || '';
         desc.oninput = e => { items[idx].desc = e.target.value; saveState(); };
-
-        const qty = document.createElement('input');
-        qty.type = 'number';
-        qty.min = '0';
-        qty.step = 'any';
-        qty.placeholder = 'Qty';
-        qty.value = it.qty;
-        qty.oninput = e => { items[idx].qty = e.target.value; sum(); saveState(); };
 
         const price = document.createElement('input');
         price.type = 'number';
         price.min = '0';
         price.step = '0.01';
         price.placeholder = 'Price';
+        price.title = 'Unit Price';
+        price.setAttribute('aria-label', 'Price');
         price.value = it.price;
         price.oninput = e => { items[idx].price = e.target.value; sum(); saveState(); };
+
+        const qty = document.createElement('input');
+        qty.type = 'number';
+        qty.min = '0';
+        qty.step = 'any';
+        qty.placeholder = 'Qty';
+        qty.title = 'Quantity (Qty)';
+        qty.setAttribute('aria-label', 'Quantity');
+        qty.value = it.qty;
+        qty.oninput = e => { items[idx].qty = e.target.value; sum(); saveState(); };
 
         const del = document.createElement('button');
         del.type = 'button';
@@ -497,7 +519,7 @@
           saveState();
         };
 
-        row.append(desc, qty, price, del);
+        row.append(desc, price, qty, del);
         box.appendChild(row);
       });
       sum();
