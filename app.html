@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice / Quote Generator</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
+  <style>
+    :root {
+      --c: #18a855;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1c2420;
+      --muted: #5c6b63;
+      --border: #d5ded9;
+      --danger: #d93025;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 90px;
+      display: none;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-left: 5px solid var(--c);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    header h1 { font-size: 1.2rem; }
+    .head-actions { display: flex; align-items: center; gap: 8px; }
+
+    header select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--c);
+      background: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      color: var(--c);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      width: 100%;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--c);
+    }
+
+    textarea { resize: vertical; min-height: 64px; }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #logoPreview {
+      max-height: 60px;
+      max-width: 140px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      display: none;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 0.7fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      background: #f9fbfa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .item-row { grid-template-columns: 1fr 1fr; }
+      .item-row input.desc { grid-column: 1 / -1; }
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: #e8f5ee;
+      color: var(--c);
+      align-self: flex-start;
+    }
+
+    .btn-del {
+      background: #fce8e6;
+      color: var(--danger);
+      padding: 8px 10px;
+    }
+
+    .totals {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .totals .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+    }
+
+    .totals .grand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--c);
+      padding-top: 6px;
+      border-top: 2px solid var(--c);
+    }
+
+    .bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .bar button.main {
+      background: var(--c);
+      color: #fff;
+      flex: 1;
+      max-width: 340px;
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    .bar button.sec {
+      background: #edf1ef;
+      color: var(--text);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c2420;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 99;
+    }
+
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="icon.jpg" alt="App icon" />
+        <h1>Invoice / Quote</h1>
+      </div>
+      <div class="head-actions">
+        <select id="docType">
+          <option value="INVOICE">Invoice</option>
+          <option value="QUOTE">Quote</option>
+        </select>
+        <button type="button" class="btn-del" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Document Details</h2>
+      <div class="grid">
+        <label>Number
+          <input id="invNo" type="text" placeholder="INV-001" />
+        </label>
+        <label>Date
+          <input id="invDate" type="date" />
+        </label>
+        <label>Currency
+          <input id="currency" type="text" value="USD" />
+        </label>
+        <label>Tax / VAT (%)
+          <input id="taxRate" type="number" min="0" step="0.1" value="0" />
+        </label>
+      </div>
+      <div class="logo-row">
+        <label style="flex:1;">Logo (optional)
+          <input id="logoInput" type="file" accept="image/*" />
+        </label>
+        <img id="logoPreview" alt="Logo preview" />
+        <button type="button" class="btn-del" id="clearLogo" style="display:none;">Remove</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>From &amp; To</h2>
+      <div class="grid">
+        <label>Seller / Business
+          <textarea id="seller" placeholder="Your Business Name&#10;Address&#10;Phone / Email"></textarea>
+        </label>
+        <label>Client / Customer
+          <textarea id="client" placeholder="Client Name&#10;Address&#10;Phone / Email"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Items</h2>
+      <div id="items"></div>
+      <button type="button" class="btn-add" id="addItem">+ Add Item</button>
+
+      <div class="totals">
+        <div class="row"><span>Subtotal</span><span id="subTotal">0.00 USD</span></div>
+        <div class="row"><span>Tax</span><span id="taxTotal">0.00 USD</span></div>
+        <div class="row grand"><span>Total</span><span id="grandTotal">0.00 USD</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Notes / Payment Terms</h2>
+      <textarea id="notes" placeholder="Thank you for your business!"></textarea>
+    </section>
+  </div>
+
+  <section class="bar">
+    <button type="button" class="sec" id="resetBtn">Reset</button>
+    <button type="button" class="main" id="pdf">Save as PDF</button>
+  </section>
+
+  <div id="toast"></div>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAz22yDKaweoA5PwLjO3zismy7GacWfLT0",
+      authDomain: "discordawyweb.firebaseapp.com",
+      projectId: "discordawyweb",
+      storageBucket: "discordawyweb.firebasestorage.app",
+      messagingSenderId: "755560531732",
+      appId: "1:755560531732:web:b7177350226df180f46401",
+      measurementId: "G-KX9SJGQSS4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace('login-discordawy.html');
+      } else {
+        document.body.style.display = 'block';
+      }
+    });
+
+    const $ = id => document.getElementById(id);
+    const STORE_KEY = 'inv-store';
+
+    let items = [{ desc: '', qty: 1, price: 0 }];
+    let logoDataUrl = '';
+
+    $('logoutBtn').onclick = async () => {
+      await signOut(auth);
+      window.location.replace('login-discordawy.html');
+    };
+
+    function toast(text) {
+      const el = $('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function money(v) {
+      const cur = ($('currency').value || 'USD').trim();
+      return `${Number(v || 0).toFixed(2)} ${cur}`;
+    }
+
+    function totals() {
+      const net = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+      const rate = Number($('taxRate').value) || 0;
+      const tax = net * (rate / 100);
+      return { net, tax, total: net + tax };
+    }
+
+    function sum() {
+      const t = totals();
+      $('subTotal').textContent = money(t.net);
+      $('taxTotal').textContent = money(t.tax);
+      $('grandTotal').textContent = money(t.total);
+    }
+
+    function saveState() {
+      const state = {
+        docType: $('docType').value,
+        invNo: $('invNo').value,
+        invDate: $('invDate').value,
+        currency: $('currency').value,
+        taxRate: $('taxRate').value,
+        seller: $('seller').value,
+        client: $('client').value,
+        notes: $('notes').value,
+        items,
+        logoDataUrl
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) {
+        $('invNo').value = 'INV-001';
+        $('invDate').value = new Date().toISOString().slice(0, 10);
+        return;
+      }
+      try {
+        const s = JSON.parse(raw);
+        if (s.docType) $('docType').value = s.docType;
+        if (s.invNo) $('invNo').value = s.invNo;
+        if (s.invDate) $('invDate').value = s.invDate;
+        if (s.currency) $('currency').value = s.currency;
+        if (s.taxRate !== undefined) $('taxRate').value = s.taxRate;
+        if (s.seller) $('seller').value = s.seller;
+        if (s.client) $('client').value = s.client;
+        if (s.notes) $('notes').value = s.notes;
+        if (Array.isArray(s.items) && s.items.length) items = s.items;
+        if (s.logoDataUrl) setLogo(s.logoDataUrl);
+      } catch {}
+    }
+
+    function setLogo(dataUrl) {
+      logoDataUrl = dataUrl;
+      const img = $('logoPreview');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.style.display = 'block';
+        $('clearLogo').style.display = 'inline-block';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        $('clearLogo').style.display = 'none';
+      }
+    }
+
+    function draw() {
+      const box = $('items');
+      box.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+
+        const desc = document.createElement('input');
+        desc.className = 'desc';
+        desc.type = 'text';
+        desc.placeholder = 'Description';
+        desc.value = it.desc || '';
+        desc.oninput = e => { items[idx].desc = e.target.value; saveState(); };
+
+        const qty = document.createElement('input');
+        qty.type = 'number';
+        qty.min = '0';
+        qty.step = 'any';
+        qty.placeholder = 'Qty';
+        qty.value = it.qty;
+        qty.oninput = e => { items[idx].qty = e.target.value; sum(); saveState(); };
+
+        const price = document.createElement('input');
+        price.type = 'number';
+        price.min = '0';
+        price.step = '0.01';
+        price.placeholder = 'Price';
+        price.value = it.price;
+        price.oninput = e => { items[idx].price = e.target.value; sum(); saveState(); };
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-del';
+        del.textContent = '×';
+        del.onclick = () => {
+          items.splice(idx, 1);
+          if (!items.length) items.push({ desc: '', qty: 1, price: 0 });
+          draw();
+          sum();
+          saveState();
+        };
+
+        row.append(desc, qty, price, del);
+        box.appendChild(row);
+      });
+      sum();
+    }
+
+    function loadImg(src) {
+      return new Promise((ok, err) => {
+        const img = new Image();
+        img.onload = () => ok(img);
+        img.onerror = err;
+        img.src = src;
+      });
+    }
+
+    function wrap(ctx, text, x, y, maxW, lineH) {
+      const paragraphs = String(text || '').split('\n');
+      for (const p of paragraphs) {
+        const words = p.split(' ');
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxW && line) {
+            ctx.fillText(line, x, y);
+            line = w;
+            y += lineH;
+          } else {
+            line = test;
+          }
+        }
+        ctx.fillText(line, x, y);
+        y += lineH;
+      }
+      return y;
+    }
+
+    function saved(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Saved ${name}`);
+    }
+
+    async function exportPDF() {
+      const W = 1240, H = 1754, M = 80;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d');
+
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, W, H);
+
+      g.fillStyle = '#18a855';
+      g.fillRect(0, 0, W, 18);
+
+      let y = 90;
+      if (logoDataUrl) {
+        try {
+          const img = await loadImg(logoDataUrl);
+          const ratio = Math.min(200 / img.width, 90 / img.height);
+          g.drawImage(img, M, y - 35, img.width * ratio, img.height * ratio);
+        } catch {}
+      }
+
+      g.fillStyle = '#1c2420';
+      g.font = 'bold 48px sans-serif';
+      g.textAlign = 'right';
+      g.fillText($('docType').value, W - M, y + 10);
+
+      g.font = '24px sans-serif';
+      g.fillStyle = '#5c6b63';
+      g.fillText(`# ${$('invNo').value || '-'}`, W - M, y + 50);
+      g.fillText(`Date: ${$('invDate').value || '-'}`, W - M, y + 84);
+
+      y = 220;
+      g.textAlign = 'left';
+
+      g.fillStyle = '#18a855';
+      g.font = 'bold 22px sans-serif';
+      g.fillText('FROM', M, y);
+      g.fillText('TO', W / 2 + 20, y);
+      y += 34;
+
+      g.fillStyle = '#1c2420';
+      g.font = '24px sans-serif';
+      const y1 = wrap(g, $('seller').value, M, y, W / 2 - M - 20, 34);
+      const y2 = wrap(g, $('client').value, W / 2 + 20, y, W / 2 - M - 20, 34);
+      y = Math.max(y1, y2) + 40;
+
+      g.fillStyle = '#18a855';
+      g.fillRect(M, y, W - M * 2, 52);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 24px sans-serif';
+      g.fillText('Description', M + 18, y + 34);
+      g.textAlign = 'right';
+      g.fillText('Qty', W - M - 310, y + 34);
+      g.fillText('Price', W - M - 160, y + 34);
+      g.fillText('Amount', W - M - 18, y + 34);
+      y += 52;
+
+      g.font = '23px sans-serif';
+      items.forEach((it, i) => {
+        const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        if (i % 2 === 1) {
+          g.fillStyle = '#f4f6f5';
+          g.fillRect(M, y, W - M * 2, 48);
+        }
+        g.fillStyle = '#1c2420';
+        g.textAlign = 'left';
+        g.fillText(String(it.desc || ''), M + 18, y + 32);
+        g.textAlign = 'right';
+        g.fillText(String(it.qty || 0), W - M - 310, y + 32);
+        g.fillText(Number(it.price || 0).toFixed(2), W - M - 160, y + 32);
+        g.fillText(amt.toFixed(2), W - M - 18, y + 32);
+        y += 48;
+      });
+
+      y += 36;
+      const t = totals();
+      g.font = '24px sans-serif';
+      g.fillStyle = '#5c6b63';
+      g.fillText(`Subtotal: ${money(t.net)}`, W - M, y);
+      y += 36;
+      g.fillText(`Tax (${$('taxRate').value || 0}%): ${money(t.tax)}`, W - M, y);
+      y += 14;
+      g.fillStyle = '#18a855';
+      g.fillRect(W - M - 340, y, 340, 4);
+      y += 40;
+      g.font = 'bold 34px sans-serif';
+      g.fillText(`Total: ${money(t.total)}`, W - M, y);
+
+      if ($('notes').value.trim()) {
+        y += 70;
+        g.textAlign = 'left';
+        g.fillStyle = '#18a855';
+        g.font = 'bold 22px sans-serif';
+        g.fillText('NOTES', M, y);
+        y += 32;
+        g.fillStyle = '#5c6b63';
+        g.font = '22px sans-serif';
+        wrap(g, $('notes').value, M, y, W - M * 2, 30);
+      }
+
+      const pngBytes = await (await fetch(c.toDataURL('image/png'))).arrayBuffer();
+      const pdfDoc = await PDFLib.PDFDocument.create();
+      const page = pdfDoc.addPage([595.28, 841.89]);
+      const pngImg = await pdfDoc.embedPng(pngBytes);
+      page.drawImage(pngImg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+
+      const pdfBytes = await pdfDoc.save();
+      const fname = `${($('docType').value || 'DOC').toLowerCase()}-${($('invNo').value || '001').replace(/[^a-z0-9-_]/gi, '')}.pdf`;
+      saved(new Blob([pdfBytes], { type: 'application/pdf' }), fname);
+    }
+
+    ['docType', 'invNo', 'invDate', 'currency', 'taxRate', 'seller', 'client', 'notes'].forEach(id => {
+      $(id).addEventListener('input', () => { sum(); saveState(); });
+    });
+
+    $('addItem').onclick = () => {
+      items.push({ desc: '', qty: 1, price: 0 });
+      draw();
+      saveState();
+    };
+
+    $('logoInput').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { setLogo(r.result); saveState(); toast('Logo added'); };
+      r.readAsDataURL(file);
+    };
+
+    $('clearLogo').onclick = () => {
+      setLogo('');
+      $('logoInput').value = '';
+      saveState();
+    };
+
+    $('resetBtn').onclick = () => {
+      if (!confirm('Clear all fields?')) return;
+      localStorage.removeItem(STORE_KEY);
+      items = [{ desc: '', qty: 1, price: 0 }];
+      setLogo('');
+      $('seller').value = '';
+      $('client').value = '';
+      $('notes').value = '';
+      $('taxRate').value = '0';
+      $('invNo').value = 'INV-001';
+      $('invDate').value = new Date().toISOString().slice(0, 10);
+      draw();
+      toast('Cleared');
+    };
+
+    $('pdf').onclick = () => {
+      exportPDF().catch(err => {
+        console.error(err);
+        toast('Error generating PDF');
+      });
+    };
+
+    loadState();
+    draw();
+  </script>
+</body>
+</html>

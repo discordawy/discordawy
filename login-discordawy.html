@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Discordawy</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
+  <style>
+    :root {
+      --c: #18a855;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1c2420;
+      --muted: #5c6b63;
+      --border: #d5ded9;
+      --danger: #d93025;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      border-top: 5px solid var(--c);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      color: var(--text);
+    }
+
+    p.sub {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--c);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-main {
+      background: var(--c);
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    #msg {
+      font-size: 0.88rem;
+      text-align: center;
+      min-height: 20px;
+      color: var(--danger);
+    }
+
+    #msg.ok { color: var(--c); }
+  </style>
+</head>
+<body>
+  <form class="card" id="authForm">
+    <img src="icon.jpg" alt="Discordawy icon" class="brand-icon" />
+    <h1>Discordawy Login</h1>
+    <p class="sub">Sign in to access the Invoice / Quote app</p>
+
+    <label>Email
+      <input id="email" type="email" required placeholder="you@example.com" />
+    </label>
+
+    <label>Password
+      <input id="password" type="password" required placeholder="••••••••" minlength="6" />
+    </label>
+
+    <div id="msg"></div>
+
+    <button type="submit" class="btn-main" id="loginBtn">Log In</button>
+  </form>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAz22yDKaweoA5PwLjO3zismy7GacWfLT0",
+      authDomain: "discordawyweb.firebaseapp.com",
+      projectId: "discordawyweb",
+      storageBucket: "discordawyweb.firebasestorage.app",
+      messagingSenderId: "755560531732",
+      appId: "1:755560531732:web:b7177350226df180f46401",
+      measurementId: "G-KX9SJGQSS4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+
+    const msg = document.getElementById('msg');
+    const emailEl = document.getElementById('email');
+    const passEl = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+
+    function showMsg(text, ok = false) {
+      msg.textContent = text;
+      msg.className = ok ? 'ok' : '';
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace('app.html');
+      }
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMsg('');
+      loginBtn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, emailEl.value.trim(), passEl.value);
+        showMsg('Logged in! Redirecting...', true);
+        window.location.replace('app.html');
+      } catch (err) {
+        showMsg(err.message.replace('Firebase: ', ''));
+        loginBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
